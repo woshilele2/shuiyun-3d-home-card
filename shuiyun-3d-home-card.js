@@ -1363,6 +1363,55 @@ window.SHUIYUN_CONFIG = {
       this.shadowRoot.getElementById('syLightModal')?.classList.remove('open');
     }
 
+    _openHumidifierModal() {
+      this._modalLightId = null;
+      const cfg = this._cfg.humidifier;
+      const st = this._st(cfg.id);
+      const isOn = st?.state === 'on';
+      const targetHum = st?.attributes?.humidity ?? 55;
+      const curHum = this._st(cfg.humidity)?.state ?? '--';
+      const waterRaw = this._st(cfg.water)?.state || '--';
+      const waterTxt = waterRaw === 'Normal' ? '水位正常' : (waterRaw === 'unavailable' || waterRaw === 'unknown' ? '水位离线' : '缺水告警');
+      const filterLife = this._st(cfg.filter)?.state ?? '--';
+      const lockOn = this._st(cfg.lock)?.state === 'on';
+
+      this.shadowRoot.getElementById('syModalTitle').textContent = '米家无雾加湿器 · 卧室';
+      const body = this.shadowRoot.getElementById('syModalBody');
+      body.innerHTML = `
+        ${this._renderArcHtml(targetHum, 30, 80, '%', `目标湿度 · 当前 ${curHum}%`, '#38bdf8')}
+        <div class="hw-kv-grid" style="margin-top:0;margin-bottom:10px">
+          <div class="hw-kv"><div class="hw-kv-label">水箱状态</div><div class="hw-kv-val" style="color:${waterRaw === 'Normal' ? '#34d399' : '#f43f5e'}">${waterTxt}</div></div>
+          <div class="hw-kv"><div class="hw-kv-label">滤芯寿命</div><div class="hw-kv-val">${filterLife}%</div></div>
+        </div>
+        <div class="hw-preset-grid" style="grid-template-columns:repeat(3,1fr)">
+          <button class="hw-preset-btn" data-hm="45">🍃 干爽模式<span class="hw-preset-sub">45%</span></button>
+          <button class="hw-preset-btn" data-hm="55">💧 舒适恒湿<span class="hw-preset-sub">55%</span></button>
+          <button class="hw-preset-btn" data-hm="65">🌊 强力润泽<span class="hw-preset-sub">65%</span></button>
+        </div>
+        <div class="hw-modal-actions">
+          <button class="hw-action-btn ${isOn ? 'danger' : 'primary'}" id="mHumTog">${isOn ? '关闭加湿' : '开启加湿'}</button>
+          <button class="hw-action-btn" id="mHumMode">切换模式</button>
+          <button class="hw-action-btn ${lockOn ? 'warm' : ''}" id="mHumLock">${lockOn ? '童锁：开' : '童锁：关'}</button>
+        </div>
+      `;
+      this.shadowRoot.getElementById('syLightModal').classList.add('open');
+
+      this._bindArcSlider(
+        body.querySelector('#syArcWrap'), 30, 80, '%', '#38bdf8',
+        null,
+        (v) => this._callService('humidifier', 'set_humidity', { entity_id: cfg.id, humidity: v })
+      );
+      body.querySelectorAll('[data-hm]').forEach(b => {
+        b.onclick = () => {
+          this._callService('humidifier', 'set_humidity', { entity_id: cfg.id, humidity: Number(b.dataset.hm) });
+          this._closeLightModal();
+        };
+      });
+      body.querySelector('#mHumTog').onclick = () => { this._toggleEntity(cfg.id); this._closeLightModal(); };
+      body.querySelector('#mHumMode').onclick = () => this._callService('button', 'press', { entity_id: cfg.modeBtn });
+      body.querySelector('#mHumLock').onclick = () => { this._toggleEntity(cfg.lock); this._closeLightModal(); };
+    }
+
     _openPurifierModal() {
       this._modalLightId = null;
       const eid = this._cfg.purifier.id;
