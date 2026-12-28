@@ -382,6 +382,14 @@ window.SHUIYUN_CONFIG = {
       cap.position.set((x1 + x2) / 2, height + 0.02, (z1 + z2) / 2);
       cap.rotation.y = -Math.atan2(dz, dx);
       this.houseGroup.add(cap);
+
+      if (this.wallEdgeMat) {
+        const edges = new THREE.EdgesGeometry(mesh.geometry);
+        const line = new THREE.LineSegments(edges, this.wallEdgeMat);
+        line.position.copy(mesh.position);
+        line.rotation.copy(mesh.rotation);
+        this.houseGroup.add(line);
+      }
       return mesh;
     }
 
@@ -424,17 +432,18 @@ window.SHUIYUN_CONFIG = {
     }
 
     _buildArchitecture() {
-      this.wallMat = new THREE.MeshStandardMaterial({ color: 0x263844, roughness: 0.85, metalness: 0.05 });
-      this.wallCapMat = new THREE.MeshStandardMaterial({ color: 0x0f1921, roughness: 0.6 });
-      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.25, roughness: 0.08 });
+      this.wallMat = new THREE.MeshStandardMaterial({ color: 0x566c7e, roughness: 0.78, metalness: 0.06 });
+      this.wallCapMat = new THREE.MeshStandardMaterial({ color: 0x94b8cc, roughness: 0.45, metalness: 0.2 });
+      this.wallEdgeMat = new THREE.LineBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.24 });
+      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.32, roughness: 0.08 });
 
-      const woodTex = makeWoodTexture('#6b4f3a', '#5e4431');
-      const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.72, metalness: 0.05 });
-      const bathTileMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#2c3a44', '#1f2b33', 4), roughness: 0.55 });
-      const balTileMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#34424d', '#24303a', 4), roughness: 0.6 });
+      const woodTex = makeWoodTexture('#8a664b', '#78573f');
+      const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.7, metalness: 0.04 });
+      const bathTileMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#3c4f5c', '#2b3a45', 4), roughness: 0.52 });
+      const balTileMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#475966', '#354450', 4), roughness: 0.55 });
 
       // 整体外框底座
-      const baseMat = new THREE.MeshStandardMaterial({ color: 0x0b141a, roughness: 0.9 });
+      const baseMat = new THREE.MeshStandardMaterial({ color: 0x132129, roughness: 0.88 });
       this._addSlab(-4.92, -2.22, 4.92, 2.22, -0.14, 0.14, baseMat, false);
 
       // 三区地板：走廊+卫生间(-4.8~-2.3), 卧室(-2.3~+2.3), 阳台厨房(+2.3~+4.8)
@@ -647,8 +656,8 @@ window.SHUIYUN_CONFIG = {
 
       const sunState = states[this.config.sun]?.state;
       const effectiveDay = this.dayMode === 'day' || (this.dayMode === 'auto' && sunState === 'above_horizon');
-      this.hemiLight.intensity = effectiveDay ? 1.15 : 0.48;
-      this.dirLight.intensity = effectiveDay ? 1.15 : 0.55;
+      this.hemiLight.intensity = effectiveDay ? 1.25 : 0.78;
+      this.dirLight.intensity = effectiveDay ? 1.25 : 0.85;
 
       // 10 路灯光更新
       for (const [id, node] of this.lightNodes.entries()) {
