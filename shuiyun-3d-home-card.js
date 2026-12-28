@@ -30,6 +30,8 @@ window.SHUIYUN_CONFIG = {
   rainSensor: 'binary_sensor.linp_cn_blt_3_1hcn107qkk400_rs1bb_submersion_state_p_2_1006',
   occBedroom: 'binary_sensor.izq_cn_705201588_trio_occupancy_status_p_2_1',
   occBath: 'binary_sensor.izq_cn_1101229687_24_occupancy_status_p_2_1',
+  occBalcony: 'binary_sensor.linp_cn_blt_3_1racku35scg00_es5b_occupancy_status_p_2_1078',
+  occHouseEmpty: 'binary_sensor.quan_wu_wu_ren',
 
   // 空调 / 净化 / 加湿
   ac: {
@@ -134,6 +136,7 @@ window.SHUIYUN_CONFIG = {
     { key: 'pin_humidifier', kind: 'humidifier', cat: 'climate', label: '加湿器', entity: 'humidifier.xiaomi_cn_822464124_p1200', pos: [-1.75, 0.95, 1.35] },
     { key: 'pin_curtain', kind: 'curtain', cat: 'climate', label: '推门窗帘', entity: 'cover.wo_shi_shui_yun_xing_cheng_chuang_lian', pos: [2.3, 1.85, 0.8] },
     { key: 'pin_kitchen', kind: 'kitchen', cat: 'power', label: '蒸蛋器', entity: 'switch.lemesh_cn_1099978246_sw0a04_on_p_2_1', pos: [2.65, 1.2, -1.1] },
+    { key: 'pin_balcony_occ', kind: 'env', cat: 'security', label: '阳台存在', entity: 'binary_sensor.linp_cn_blt_3_1racku35scg00_es5b_occupancy_status_p_2_1078', pos: [3.25, 1.05, 0.4] },
     { key: 'pin_balcony_light', kind: 'light', cat: 'light', label: '阳台灯', entity: 'switch.lumi_cn_lumi_158d0002b8a34c_v1_on_p_2_1', pos: [3.75, 1.95, 0.1] },
     { key: 'pin_east_win', kind: 'window', cat: 'climate', label: '阳台窗户', entity: 'cover.linp_cn_1100605662_wd1lb_s_2_window_opener', pos: [4.8, 1.65, 0.1] }
   ],
@@ -1074,6 +1077,8 @@ window.SHUIYUN_CONFIG = {
                 <div class="hw-kv-grid">
                   <div class="hw-kv"><div class="hw-kv-label">主卧存在</div><div class="hw-kv-val" id="syOccBed">--</div></div>
                   <div class="hw-kv"><div class="hw-kv-label">卫生间</div><div class="hw-kv-val" id="syOccBath">--</div></div>
+                  <div class="hw-kv"><div class="hw-kv-label">阳台存在</div><div class="hw-kv-val" id="syOccBal">--</div></div>
+                  <div class="hw-kv"><div class="hw-kv-label">全屋状态</div><div class="hw-kv-val" id="syOccAll">--</div></div>
                   <div class="hw-kv"><div class="hw-kv-label">电脑座功率</div><div class="hw-kv-val" id="syDeskPower">-- W</div></div>
                   <div class="hw-kv"><div class="hw-kv-label">床头柜功率</div><div class="hw-kv-val" id="syBedPower">-- W</div></div>
                 </div>
@@ -1540,6 +1545,8 @@ window.SHUIYUN_CONFIG = {
 
       this.shadowRoot.getElementById('syOccBed').textContent = this._st(this._cfg.occBedroom)?.state === 'on' ? '有人' : '无人';
       this.shadowRoot.getElementById('syOccBath').textContent = this._st(this._cfg.occBath)?.state === 'on' ? '有人' : '无人';
+      this.shadowRoot.getElementById('syOccBal').textContent = this._st(this._cfg.occBalcony)?.state === 'on' ? '有人' : '无人';
+      this.shadowRoot.getElementById('syOccAll').textContent = this._st(this._cfg.occHouseEmpty)?.state === 'on' ? '无人' : '有人';
       this.shadowRoot.getElementById('syDeskPower').textContent = `${this._st(this._cfg.power.desk)?.state ?? '--'} W`;
       this.shadowRoot.getElementById('syBedPower').textContent = `${this._st(this._cfg.power.bedside)?.state ?? '--'} W`;
 
