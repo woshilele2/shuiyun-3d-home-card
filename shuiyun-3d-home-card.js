@@ -136,7 +136,7 @@ window.SHUIYUN_CONFIG = {
     { key: 'pin_humidifier', kind: 'humidifier', cat: 'climate', label: '加湿器', entity: 'humidifier.xiaomi_cn_822464124_p1200', pos: [-1.75, 0.95, 1.35] },
     { key: 'pin_curtain', kind: 'curtain', cat: 'climate', label: '推门窗帘', entity: 'cover.wo_shi_shui_yun_xing_cheng_chuang_lian', pos: [2.3, 1.85, 0.8] },
     { key: 'pin_kitchen', kind: 'kitchen', cat: 'power', label: '蒸蛋器', entity: 'switch.lemesh_cn_1099978246_sw0a04_on_p_2_1', pos: [2.65, 1.2, -1.1] },
-    { key: 'pin_balcony_occ', kind: 'env', cat: 'security', label: '阳台存在', entity: 'binary_sensor.linp_cn_blt_3_1racku35scg00_es5b_occupancy_status_p_2_1078', pos: [3.25, 1.05, 0.4] },
+    { key: 'pin_balcony_occ', kind: 'presence', cat: 'security', label: '阳台存在', entity: 'binary_sensor.linp_cn_blt_3_1racku35scg00_es5b_occupancy_status_p_2_1078', pos: [3.25, 1.05, 0.4] },
     { key: 'pin_balcony_light', kind: 'light', cat: 'light', label: '阳台灯', entity: 'switch.lumi_cn_lumi_158d0002b8a34c_v1_on_p_2_1', pos: [3.75, 1.95, 0.1] },
     { key: 'pin_east_win', kind: 'window', cat: 'climate', label: '阳台窗户', entity: 'cover.linp_cn_1100605662_wd1lb_s_2_window_opener', pos: [4.8, 1.65, 0.1] }
   ],
@@ -236,7 +236,7 @@ window.SHUIYUN_CONFIG = {
       this.isAppleTouch = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
       this.viewMode = '3d';
-      this.dayMode = 'night';
+      this.dayMode = 'auto';
       const initPreset = this._getDefaultPreset('3d');
       this.targetSpherical = { ...initPreset.spherical };
       this.currentSpherical = { ...initPreset.spherical };
@@ -1113,6 +1113,7 @@ window.SHUIYUN_CONFIG = {
                 <div class="hw-view-btns">
                   <button class="hw-seg-btn active" data-view="3d">3D 视角</button>
                   <button class="hw-seg-btn" data-view="top">俯视图</button>
+                  <button class="hw-seg-btn active" data-day="auto">自动</button>
                   <button class="hw-seg-btn" data-day="night">夜间</button>
                   <button class="hw-seg-btn" data-day="day">白天</button>
                 </div>
@@ -1748,6 +1749,9 @@ window.SHUIYUN_CONFIG = {
           } else if (pin.kind === 'curtain' || pin.kind === 'window') {
             isOn = st.state === 'open';
             txt = st.attributes?.current_position != null ? `${st.attributes.current_position}%` : (isOn ? '已开' : '已关');
+          } else if (pin.kind === 'presence') {
+            isOn = st.state === 'on';
+            txt = isOn ? '有人' : '无人';
           } else if (pin.kind === 'env') {
             txt = `${st.state}°C`;
           } else {
