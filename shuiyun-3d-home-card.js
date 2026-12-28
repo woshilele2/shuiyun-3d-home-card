@@ -1185,6 +1185,14 @@ window.SHUIYUN_CONFIG = {
       }
     }
 
+    _kelvinCssColor(k) {
+      const t = Math.max(2000, Math.min(7000, Number(k) || 3500)) / 100;
+      const r = t <= 66 ? 255 : Math.min(255, Math.max(0, 329.7 * Math.pow(t - 60, -0.133)));
+      const g = t <= 66 ? Math.min(255, Math.max(0, 99.47 * Math.log(t) - 161.1)) : Math.min(255, Math.max(0, 288.1 * Math.pow(t - 60, -0.075)));
+      const b = t >= 66 ? 255 : (t <= 19 ? 0 : Math.min(255, Math.max(0, 138.5 * Math.log(t - 10) - 305.0)));
+      return `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
+    }
+
     _openLightModal(lightCfg) {
       this._modalLightId = lightCfg.id;
       const modal = this.shadowRoot.getElementById('syLightModal');
@@ -1200,55 +1208,71 @@ window.SHUIYUN_CONFIG = {
 
     _renderLightModal() {
       if (!this._modalLightId) return;
-      const lightCfg = this._cfg.lights.find(l => l.id === this._modalLightId);
-      if (!lightCfg) return;
-      const st = this._st(lightCfg.id);
+      const lcfg = this._cfg.lights.find(l => l.id === this._modalLightId);
+      if (!lcfg) return;
+      const st = this._st(lcfg.id);
       const isOn = st?.state === 'on';
-      const briPct = st?.attributes?.brightness != null ? Math.round((st.attributes.brightness / 255) * 100) : (isOn ? 100 : 0);
+      const bri = st?.attributes?.brightness != null ? Math.round((st.attributes.brightness / 255) * 100) : (isOn ? 100 : 80);
       const minK = st?.attributes?.min_color_temp_kelvin || 2700;
       const maxK = st?.attributes?.max_color_temp_kelvin || 6500;
-      const curK = st?.attributes?.color_temp_kelvin || 4000;
+      const kelvin = Math.max(minK, Math.min(maxK, st?.attributes?.color_temp_kelvin || 3500));
+      const previewCol = isOn ? this._kelvinCssColor(kelvin) : '#334155';
 
-      this.shadowRoot.getElementById('syModalTitle').textContent = `${lightCfg.name} · 亮度与色温`;
+      this.shadowRoot.getElementById('syModalTitle').textContent = lcfg.name;
       const body = this.shadowRoot.getElementById('syModalBody');
       body.innerHTML = `
-        <div class="hw-dim-box" style="margin-top:0">
-          <div class="hw-dim-head"><span>亮度调节</span><span id="syBriLabel">${briPct}%</span></div>
-          <input class="hw-slider" id="syModalBri" type="range" min="1" max="100" value="${Math.max(1, briPct)}" />
+        <div class="hw-lamp-preview">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="hw-lamp-glow" id="mGlow" style="background:${previewCol};opacity:${isOn ? Math.max(0.35, bri / 100) : 0.3}"></div>
+            <div>
+              <div style="font-size:16px;font-weight:700;color:#f8fafc" id="mStateTxt">${isOn ? '已开启' : '已关闭'}</div>
+              <div style="font-size:16px;color:#94a3b8" id="mMetaTxt">亮度 ${bri}% · 色温 ${kelvin}K</div>
+            </div>
+          </div>
+          <button class="hw-action-btn ${isOn ? 'danger' : 'primary'}" id="mLampTog" style="flex:0 0 auto;min-width:78px">${isOn ? '关灯' : '开灯'}</button>
         </div>
-        <div class="hw-dim-box">
-          <div class="hw-dim-head"><span>色温调节</span><span id="syKelLabel">${curK} K</span></div>
-          <input class="hw-slider sy-kelvin-slider" id="syModalKel" type="range" min="${minK}" max="${maxK}" step="100" value="${curK}" />
+        <div class="hw-slider-row">
+          <div class="hw-slider-head"><span>亮度调节</span><strong id="mBriVal" style="color:#fde68a">${bri}%</strong></div>
+          <input class="hw-pill-slider bri" id="mBri" type="range" min="1" max="100" value="${bri}" />
         </div>
-        <div class="hw-modal-actions">
-          <button class="hw-action-btn warm" data-k="2700">暖黄光 2700K</button>
-          <button class="hw-action-btn" data-k="4000">自然光 4000K</button>
-          <button class="hw-action-btn" data-k="5700">明亮白 5700K</button>
+        <div class="hw-slider-row" style="margin-top:12px">
+          <div class="hw-slider-head"><span>色温调节（${minK}K 暖 ↔ ${maxK}K 冷）</span><strong id="mKVal" style="color:#bae6fd">${kelvin}K</strong></div>
+          <input class="hw-pill-slider kelvin" id="mK" type="range" min="${minK}" max="${maxK}" step="100" value="${kelvin}" />
         </div>
-        <div class="hw-modal-actions">
-          <button class="hw-action-btn ${isOn ? 'danger' : 'primary'}" id="syModalToggle">${isOn ? '关闭灯光' : '开启灯光'}</button>
+        <div class="hw-preset-grid">
+          <button class="hw-preset-btn" data-p="15,${Math.max(minK, 2700)}">🌙 夜灯<span class="hw-preset-sub">15% 暖</span></button>
+          <button class="hw-preset-btn" data-p="50,${Math.max(minK, 3000)}">☕ 温馨<span class="hw-preset-sub">50% 柔</span></button>
+          <button class="hw-preset-btn" data-p="85,${Math.min(maxK, 4000)}">📖 阅读<span class="hw-preset-sub">85% 中</span></button>
+          <button class="hw-preset-btn" data-p="100,${Math.min(maxK, 5000)}">☀️ 专注<span class="hw-preset-sub">100% 亮</span></button>
         </div>
       `;
 
-      body.querySelector('#syModalBri').addEventListener('input', (e) => {
-        body.querySelector('#syBriLabel').textContent = `${e.target.value}%`;
-      });
-      body.querySelector('#syModalBri').addEventListener('change', (e) => {
-        this._callService('light', 'turn_on', { entity_id: lightCfg.id, brightness_pct: Number(e.target.value) });
-      });
-      body.querySelector('#syModalKel').addEventListener('input', (e) => {
-        body.querySelector('#syKelLabel').textContent = `${e.target.value} K`;
-      });
-      body.querySelector('#syModalKel').addEventListener('change', (e) => {
-        this._callService('light', 'turn_on', { entity_id: lightCfg.id, color_temp_kelvin: Number(e.target.value) });
-      });
-      body.querySelectorAll('[data-k]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          this._callService('light', 'turn_on', { entity_id: lightCfg.id, color_temp_kelvin: Number(btn.dataset.k) });
-        });
-      });
-      body.querySelector('#syModalToggle').addEventListener('click', () => {
-        this._toggleEntity(lightCfg.id);
+      const updateVisual = (b, k) => {
+        const glow = body.querySelector('#mGlow');
+        body.querySelector('#mBriVal').textContent = b + '%';
+        body.querySelector('#mKVal').textContent = k + 'K';
+        body.querySelector('#mStateTxt').textContent = '已开启';
+        body.querySelector('#mMetaTxt').textContent = `亮度 ${b}% · 色温 ${k}K`;
+        if (glow) {
+          glow.style.background = this._kelvinCssColor(k);
+          glow.style.opacity = String(Math.max(0.35, b / 100));
+        }
+      };
+      const briEl = body.querySelector('#mBri');
+      const kEl = body.querySelector('#mK');
+      briEl.oninput = () => updateVisual(Number(briEl.value), Number(kEl.value));
+      briEl.onchange = () => this._callService('light', 'turn_on', { entity_id: lcfg.id, brightness_pct: Number(briEl.value) });
+      kEl.oninput = () => updateVisual(Number(briEl.value), Number(kEl.value));
+      kEl.onchange = () => this._callService('light', 'turn_on', { entity_id: lcfg.id, color_temp_kelvin: Number(kEl.value) });
+      body.querySelector('#mLampTog').onclick = () => { this._toggleEntity(lcfg.id); this._closeLightModal(); };
+      body.querySelectorAll('[data-p]').forEach(btn => {
+        btn.onclick = () => {
+          const [pb, pk] = btn.dataset.p.split(',').map(Number);
+          briEl.value = pb;
+          kEl.value = pk;
+          updateVisual(pb, pk);
+          this._callService('light', 'turn_on', { entity_id: lcfg.id, brightness_pct: pb, color_temp_kelvin: pk });
+        };
       });
     }
 
@@ -1456,19 +1480,21 @@ window.SHUIYUN_CONFIG = {
       } else if (this._rightTab === 'lights') {
         const cards = this._cfg.lights.map(l => {
           const st = this._st(l.id);
-          const on = st?.state === 'on';
-          const bri = st?.attributes?.brightness != null ? Math.round((st.attributes.brightness / 255) * 100) + '%' : '';
-          const kel = st?.attributes?.color_temp_kelvin ? st.attributes.color_temp_kelvin + 'K' : '';
-          const meta = on ? [bri, kel].filter(Boolean).join(' · ') || '已开启' : '已关闭';
-          return `<div class="hw-dev sy-light-card ${on ? 'on' : ''}">
-            <div class="sy-light-main" data-act="toggle" data-id="${l.id}">
-              <div class="hw-dev-name">${l.name}</div>
-              <div class="hw-dev-st">${meta}</div>
-            </div>
-            ${l.dimmable ? `<button class="sy-tune-btn" data-tune="${l.id}" title="调节亮度与色温">调光</button>` : ''}
+          const isOn = st?.state === 'on';
+          let stText = isOn ? '已开启' : '已关闭';
+          if (l.dimmable && isOn) {
+            const bri = st?.attributes?.brightness != null ? Math.round((st.attributes.brightness / 255) * 100) : 100;
+            const k = st?.attributes?.color_temp_kelvin;
+            stText = k ? `${bri}% · ${k}K` : `${bri}% 亮度`;
+          } else if (l.dimmable) {
+            stText = '已关闭 · 点开调光';
+          }
+          return `<div class="hw-dev ${isOn ? 'on' : ''}" data-act="${l.dimmable ? 'tune' : 'toggle'}" data-id="${l.id}">
+            <div class="hw-dev-name">${l.name}</div>
+            <div class="hw-dev-st">${stText}</div>
           </div>`;
         }).join('');
-        box.innerHTML = `<div class="hw-dev-grid" style="grid-template-columns:1fr">${cards}</div>`;
+        box.innerHTML = `<div class="hw-dev-grid">${cards}</div>`;
       } else {
         const sws = this._cfg.switches.map(sw => {
           const on = this._st(sw.id)?.state === 'on';
@@ -1494,15 +1520,10 @@ window.SHUIYUN_CONFIG = {
         el.addEventListener('click', () => {
           const id = el.dataset.id;
           if (el.dataset.act === 'toggle') this._toggleEntity(id);
-          else this._moreInfo(id);
-        });
-      });
-
-      box.querySelectorAll('[data-tune]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const lightCfg = this._cfg.lights.find(l => l.id === btn.dataset.tune);
-          if (lightCfg) this._openLightModal(lightCfg);
+          else if (el.dataset.act === 'tune') {
+            const lightCfg = this._cfg.lights.find(l => l.id === id);
+            if (lightCfg) this._openLightModal(lightCfg);
+          } else this._moreInfo(id);
         });
       });
 
