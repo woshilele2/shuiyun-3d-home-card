@@ -125,7 +125,7 @@ window.SHUIYUN_CONFIG = {
     { key: 'pin_camera', kind: 'camera', cat: 'security', label: '楼道监控', entity: 'camera.shui_yun_xin_cheng_lou_ti_kou', pos: [-4.95, 2.25, 0.3] },
     { key: 'pin_hall_light', kind: 'light', cat: 'light', label: '过道灯', entity: 'switch.lumi_cn_lumi_158d0002bffdbc_v1_on_p_2_1', pos: [-3.55, 1.85, 1.2] },
     { key: 'pin_bath_light', kind: 'light', cat: 'light', label: '卫生间灯', entity: 'switch.lumi_cn_lumi_158d0002bffdbc_v1_on_p_3_1', pos: [-3.55, 1.85, -0.9] },
-    { key: 'pin_north_win', kind: 'window', cat: 'climate', label: '北窗户', entity: 'cover.linp_cn_1100595846_wd1lb_s_2_window_opener', pos: [-3.55, 1.65, -2.1] },
+    { key: 'pin_north_win', kind: 'window', cat: 'climate', label: '北窗户', entity: 'cover.linp_cn_1100595846_wd1lb_s_2_window_opener', pos: [3.65, 1.65, -2.1] },
     { key: 'pin_bed_ceiling', kind: 'light', cat: 'light', label: '卧室吸顶灯', entity: 'light.ftd_cn_1099192814_ftdlmp_s_2_light', pos: [0.0, 2.15, 0.0] },
     { key: 'pin_night_light', kind: 'light', cat: 'light', label: '夜灯', entity: 'light.mvs_cn_1100307683_wy0a02_s_2_light', pos: [-1.65, 0.95, -1.55] },
     { key: 'pin_ac', kind: 'ac', cat: 'climate', label: '卧室空调', entity: 'climate.lumi_cn_131301199_v3', pos: [-0.2, 2.15, -1.8] },
@@ -133,7 +133,7 @@ window.SHUIYUN_CONFIG = {
     { key: 'pin_purifier', kind: 'purifier', cat: 'climate', label: '净化器 zA1', entity: 'fan.za1_air_purifier', pos: [1.75, 1.05, -1.45] },
     { key: 'pin_humidifier', kind: 'humidifier', cat: 'climate', label: '加湿器', entity: 'humidifier.xiaomi_cn_822464124_p1200', pos: [-1.75, 0.95, 1.35] },
     { key: 'pin_curtain', kind: 'curtain', cat: 'climate', label: '推门窗帘', entity: 'cover.wo_shi_shui_yun_xing_cheng_chuang_lian', pos: [2.3, 1.85, 0.8] },
-    { key: 'pin_kitchen', kind: 'kitchen', cat: 'power', label: '阳台厨房', entity: 'switch.lemesh_cn_1099978246_sw0a04_on_p_2_1', pos: [2.65, 1.2, -1.1] },
+    { key: 'pin_kitchen', kind: 'kitchen', cat: 'power', label: '蒸蛋器', entity: 'switch.lemesh_cn_1099978246_sw0a04_on_p_2_1', pos: [2.65, 1.2, -1.1] },
     { key: 'pin_balcony_light', kind: 'light', cat: 'light', label: '阳台灯', entity: 'switch.lumi_cn_lumi_158d0002b8a34c_v1_on_p_2_1', pos: [3.75, 1.95, 0.1] },
     { key: 'pin_east_win', kind: 'window', cat: 'climate', label: '阳台窗户', entity: 'cover.linp_cn_1100605662_wd1lb_s_2_window_opener', pos: [4.8, 1.65, 0.1] }
   ],
@@ -479,10 +479,10 @@ window.SHUIYUN_CONFIG = {
       // 北侧外墙（z = -2.1）：
       // 卫生间北窗 (x: -4.1 ~ -2.9)
       this._addWall(-4.8, -2.1, -4.1, -2.1, 0.18, 2.45);
-      this.northWinPane = this._addWindow(-4.1, -2.1, -2.9, -2.1, 1.05, 1.15, true);
+      this._addWindow(-4.1, -2.1, -2.9, -2.1, 1.05, 1.15, false);
       this._addWall(-2.9, -2.1, 3.0, -2.1, 0.18, 2.45);
-      // 阳台北窗 (x: +3.0 ~ +4.3)
-      this._addWindow(3.0, -2.1, 4.3, -2.1, 0.95, 1.30, false);
+      // 阳台北窗推窗器 (x: +3.0 ~ +4.3)
+      this.northWinPane = this._addWindow(3.0, -2.1, 4.3, -2.1, 0.95, 1.30, true);
       this._addWall(4.3, -2.1, 4.8, -2.1, 0.18, 2.45);
 
       // 东侧阳台外墙（x = +4.8）：大窗户 (z: -1.6 ~ +1.6)
