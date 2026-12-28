@@ -1237,20 +1237,7 @@ window.SHUIYUN_CONFIG = {
     }
 
     _onPinClick(pin) {
-      const lightCfg = this._cfg.lights.find(l => l.id === pin.entity);
-      if (lightCfg && lightCfg.dimmable) {
-        this._openLightModal(lightCfg);
-      } else if (pin.kind === 'light') {
-        this._toggleEntity(pin.entity);
-      } else if (pin.kind === 'purifier') {
-        this._openPurifierModal();
-      } else if (pin.kind === 'window') {
-        this._openCoverModal(pin.entity, pin.label);
-      } else if (pin.kind === 'camera') {
-        this._openCameraModal();
-      } else {
-        this._moreInfo(pin.entity);
-      }
+      this._moreInfo(pin.entity);
     }
 
     _kelvinCssColor(k) {
@@ -1454,7 +1441,7 @@ window.SHUIYUN_CONFIG = {
         this._searchText = (e.target.value || '').trim().toLowerCase();
       });
       sr.getElementById('syLockBtn').addEventListener('click', () => this._moreInfo(this._cfg.doorLock));
-      sr.getElementById('syCamBtn').addEventListener('click', () => this._openCameraModal());
+      sr.getElementById('syCamBtn').addEventListener('click', () => this._moreInfo(this._cfg.doorCamera));
 
       sr.getElementById('syEnvSeg').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-metric]');
@@ -1654,7 +1641,7 @@ window.SHUIYUN_CONFIG = {
         } else if (l.dimmable) {
           stText = '已关闭 · 调光';
         }
-        return `<div class="hw-dev-tile ${isOn ? 'on' : ''}" data-act="${l.dimmable ? 'tune' : 'toggle'}" data-id="${l.id}">
+        return `<div class="hw-dev-tile ${isOn ? 'on' : ''}" data-act="${l.dimmable ? 'info' : 'toggle'}" data-id="${l.id}">
           <div class="hw-dev-name">${l.name}</div>
           <div class="hw-dev-st">${stText}</div>
         </div>`;
@@ -1678,19 +1665,19 @@ window.SHUIYUN_CONFIG = {
               <div class="hw-dev-name">卧室空调</div>
               <div class="hw-dev-st">${HVAC_ZH[ac?.state] || ac?.state || '--'} ${ac?.attributes?.temperature ? ac.attributes.temperature + '°C' : ''}</div>
             </div>
-            <div class="hw-dev-tile ${pur?.state === 'on' ? 'ok' : ''}" data-act="purifier" data-id="${this._cfg.purifier.id}">
+            <div class="hw-dev-tile ${pur?.state === 'on' ? 'ok' : ''}" data-act="info" data-id="${this._cfg.purifier.id}">
               <div class="hw-dev-name">zA1 净化器</div>
-              <div class="hw-dev-st">${pur?.state === 'on' ? (pur.attributes?.percentage ?? 0) + '%' : '已关闭 · 调速'}</div>
+              <div class="hw-dev-st">${pur?.state === 'on' ? (pur.attributes?.percentage ?? 0) + '%' : '已关闭 · 详情'}</div>
             </div>
-            <div class="hw-dev-tile ${hum?.state === 'on' ? 'ok' : ''}" data-act="humidifier" data-id="${this._cfg.humidifier.id}">
+            <div class="hw-dev-tile ${hum?.state === 'on' ? 'ok' : ''}" data-act="info" data-id="${this._cfg.humidifier.id}">
               <div class="hw-dev-name">卧室加湿器</div>
               <div class="hw-dev-st">${this._st(this._cfg.humidifier.status)?.state || (hum?.state === 'on' ? '运行中' : '已关闭')}</div>
             </div>
-            <div class="hw-dev-tile ${this._st(this._cfg.windows.eastBalcony)?.state === 'open' ? 'on' : ''}" data-act="cover" data-id="${this._cfg.windows.eastBalcony}" data-title="阳台窗户推窗器">
+            <div class="hw-dev-tile ${this._st(this._cfg.windows.eastBalcony)?.state === 'open' ? 'on' : ''}" data-act="info" data-id="${this._cfg.windows.eastBalcony}">
               <div class="hw-dev-name">阳台窗户</div>
               <div class="hw-dev-st">${this._st(this._cfg.windows.eastBalcony)?.state === 'open' ? '已开启 · 控制' : '已关闭 · 控制'}</div>
             </div>
-            <div class="hw-dev-tile ${this._st(this._cfg.windows.northBath)?.state === 'open' ? 'on' : ''}" data-act="cover" data-id="${this._cfg.windows.northBath}" data-title="北窗户推窗器">
+            <div class="hw-dev-tile ${this._st(this._cfg.windows.northBath)?.state === 'open' ? 'on' : ''}" data-act="info" data-id="${this._cfg.windows.northBath}">
               <div class="hw-dev-name">北窗户</div>
               <div class="hw-dev-st">${this._st(this._cfg.windows.northBath)?.state === 'open' ? '已开启 · 控制' : '已关闭 · 控制'}</div>
             </div>
