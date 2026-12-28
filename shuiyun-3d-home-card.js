@@ -135,7 +135,7 @@ window.SHUIYUN_CONFIG = {
     { key: 'pin_curtain', kind: 'curtain', cat: 'climate', label: '推门窗帘', entity: 'cover.wo_shi_shui_yun_xing_cheng_chuang_lian', pos: [2.3, 1.85, 0.8] },
     { key: 'pin_kitchen', kind: 'kitchen', cat: 'power', label: '阳台厨房', entity: 'switch.lemesh_cn_1099978246_sw0a04_on_p_2_1', pos: [2.65, 1.2, -1.1] },
     { key: 'pin_balcony_light', kind: 'light', cat: 'light', label: '阳台灯', entity: 'switch.lumi_cn_lumi_158d0002b8a34c_v1_on_p_2_1', pos: [3.75, 1.95, 0.1] },
-    { key: 'pin_east_win', kind: 'window', cat: 'climate', label: '阳台大窗', entity: 'cover.linp_cn_1100605662_wd1lb_s_2_window_opener', pos: [4.8, 1.65, 0.1] }
+    { key: 'pin_east_win', kind: 'window', cat: 'climate', label: '阳台窗户', entity: 'cover.linp_cn_1100605662_wd1lb_s_2_window_opener', pos: [4.8, 1.65, 0.1] }
   ],
 
   rooms: [
@@ -1615,12 +1615,12 @@ window.SHUIYUN_CONFIG = {
               <div class="hw-dev-name">卧室加湿器</div>
               <div class="hw-dev-st">${this._st(this._cfg.humidifier.status)?.state || (hum?.state === 'on' ? '运行中' : '已关闭')}</div>
             </div>
-            <div class="hw-dev ${this._st(this._cfg.windows.eastBalcony)?.state === 'open' ? 'on' : ''}" data-act="cover" data-id="${this._cfg.windows.eastBalcony}" data-title="阳台大窗推窗器">
-              <div class="hw-dev-name">阳台大窗</div>
+            <div class="hw-dev ${this._st(this._cfg.windows.eastBalcony)?.state === 'open' ? 'on' : ''}" data-act="cover" data-id="${this._cfg.windows.eastBalcony}" data-title="阳台窗户推窗器">
+              <div class="hw-dev-name">阳台窗户</div>
               <div class="hw-dev-st">${this._st(this._cfg.windows.eastBalcony)?.state === 'open' ? '已开启 · 点开控制' : '已关闭 · 点开控制'}</div>
             </div>
-            <div class="hw-dev ${this._st(this._cfg.windows.northBath)?.state === 'open' ? 'on' : ''}" data-act="cover" data-id="${this._cfg.windows.northBath}" data-title="卫生间北窗推窗器">
-              <div class="hw-dev-name">卫生间北窗</div>
+            <div class="hw-dev ${this._st(this._cfg.windows.northBath)?.state === 'open' ? 'on' : ''}" data-act="cover" data-id="${this._cfg.windows.northBath}" data-title="北窗户推窗器">
+              <div class="hw-dev-name">北窗户</div>
               <div class="hw-dev-st">${this._st(this._cfg.windows.northBath)?.state === 'open' ? '已开启 · 点开控制' : '已关闭 · 点开控制'}</div>
             </div>
             <div class="hw-dev" data-act="info" data-id="${this._cfg.curtain.id}">
