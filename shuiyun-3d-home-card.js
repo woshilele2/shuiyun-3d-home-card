@@ -1126,16 +1126,7 @@ window.SHUIYUN_CONFIG = {
             </div>
 
             <!-- RIGHT HUD -->
-            <div class="hw-col hw-col-right">
-              <div class="hw-card">
-                <div class="hw-right-tabs" id="syRightTabs">
-                  <button class="hw-right-tab active" data-tab="common">环控 · 窗帘</button>
-                  <button class="hw-right-tab" data-tab="lights">全屋灯光</button>
-                  <button class="hw-right-tab" data-tab="power">电源 · 厨电</button>
-                </div>
-                <div id="syRightBody"></div>
-              </div>
-            </div>
+            <div class="hw-col hw-col-right" id="syRightBody"></div>
           </div>
 
           <!-- MOBILE TABS -->
@@ -1482,14 +1473,6 @@ window.SHUIYUN_CONFIG = {
       sr.getElementById('syZoomOut').addEventListener('click', () => this._scene?.zoom(2.0));
       sr.getElementById('syCamReset').addEventListener('click', () => this._scene?.resetCamera());
 
-      sr.getElementById('syRightTabs').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-tab]');
-        if (!btn) return;
-        this._rightTab = btn.dataset.tab;
-        sr.querySelectorAll('#syRightTabs .hw-right-tab').forEach(b => b.classList.toggle('active', b === btn));
-        this._renderRight();
-      });
-
       sr.getElementById('syMobileTabs').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-mtab]');
         if (!btn) return;
@@ -1607,14 +1590,42 @@ window.SHUIYUN_CONFIG = {
       const box = this.shadowRoot.getElementById('syRightBody');
       if (!box) return;
 
-      if (this._rightTab === 'common') {
-        const ac = this._st(this._cfg.ac.id);
-        const pur = this._st(this._cfg.purifier.id);
-        const hum = this._st(this._cfg.humidifier.id);
-        const cur = this._st(this._cfg.curtain.id);
-        const curPos = cur?.attributes?.current_position ?? (cur?.state === 'open' ? 100 : 0);
+      const ac = this._st(this._cfg.ac.id);
+      const pur = this._st(this._cfg.purifier.id);
+      const hum = this._st(this._cfg.humidifier.id);
+      const cur = this._st(this._cfg.curtain.id);
+      const curPos = cur?.attributes?.current_position ?? (cur?.state === 'open' ? 100 : 0);
 
-        box.innerHTML = `
+      const lightCards = this._cfg.lights.map(l => {
+        const st = this._st(l.id);
+        const isOn = st?.state === 'on';
+        let stText = isOn ? '已开启' : '已关闭';
+        if (l.dimmable && isOn) {
+          const bri = st?.attributes?.brightness != null ? Math.round((st.attributes.brightness / 255) * 100) : 100;
+          const k = st?.attributes?.color_temp_kelvin;
+          stText = k ? `${bri}% · ${k}K` : `${bri}% 亮度`;
+        } else if (l.dimmable) {
+          stText = '已关闭 · 调光';
+        }
+        return `<div class="hw-dev-tile ${isOn ? 'on' : ''}" data-act="${l.dimmable ? 'tune' : 'toggle'}" data-id="${l.id}">
+          <div class="hw-dev-name">${l.name}</div>
+          <div class="hw-dev-st">${stText}</div>
+        </div>`;
+      }).join('');
+
+      const sws = this._cfg.switches.map(sw => {
+        const on = this._st(sw.id)?.state === 'on';
+        return `<div class="hw-dev-tile ${on ? 'on' : ''}" data-act="toggle" data-id="${sw.id}">
+          <div class="hw-dev-name">${sw.name}</div>
+          <div class="hw-dev-st">${on ? '通电' : '断电'}</div>
+        </div>`;
+      }).join('');
+      const eggOn = this._st(this._cfg.power.eggCooker)?.state === 'on';
+      const stmOn = this._st(this._cfg.power.steamer)?.state === 'on';
+
+      box.innerHTML = `
+        <div class="hw-card">
+          <div class="hw-card-head"><div class="hw-card-title">环控 · 窗帘</div></div>
           <div class="hw-dev-grid">
             <div class="hw-dev-tile ${ac?.state && ac.state !== 'off' ? 'ok' : ''}" data-act="info" data-id="${this._cfg.ac.id}">
               <div class="hw-dev-name">卧室空调</div>
@@ -1645,45 +1656,26 @@ window.SHUIYUN_CONFIG = {
             <div class="hw-dim-head"><span>推门窗帘开合调节</span><span>${curPos}%</span></div>
             <input class="hw-slider" type="range" min="0" max="100" value="${curPos}" id="syCurtainSlider" />
           </div>
-        `;
-      } else if (this._rightTab === 'lights') {
-        const cards = this._cfg.lights.map(l => {
-          const st = this._st(l.id);
-          const isOn = st?.state === 'on';
-          let stText = isOn ? '已开启' : '已关闭';
-          if (l.dimmable && isOn) {
-            const bri = st?.attributes?.brightness != null ? Math.round((st.attributes.brightness / 255) * 100) : 100;
-            const k = st?.attributes?.color_temp_kelvin;
-            stText = k ? `${bri}% · ${k}K` : `${bri}% 亮度`;
-          } else if (l.dimmable) {
-            stText = '已关闭 · 调光';
-          }
-          return `<div class="hw-dev-tile ${isOn ? 'on' : ''}" data-act="${l.dimmable ? 'tune' : 'toggle'}" data-id="${l.id}">
-            <div class="hw-dev-name">${l.name}</div>
-            <div class="hw-dev-st">${stText}</div>
-          </div>`;
-        }).join('');
-        box.innerHTML = `<div class="hw-dev-grid">${cards}</div>`;
-      } else {
-        const sws = this._cfg.switches.map(sw => {
-          const on = this._st(sw.id)?.state === 'on';
-          return `<div class="hw-dev-tile ${on ? 'on' : ''}" data-act="toggle" data-id="${sw.id}">
-            <div class="hw-dev-name">${sw.name}</div>
-            <div class="hw-dev-st">${on ? '通电' : '断电'}</div>
-          </div>`;
-        }).join('');
-        const eggOn = this._st(this._cfg.power.eggCooker)?.state === 'on';
-        const stmOn = this._st(this._cfg.power.steamer)?.state === 'on';
-        box.innerHTML = `<div class="hw-dev-grid">
-          ${sws}
-          <div class="hw-dev-tile ${eggOn ? 'on' : ''}" data-act="toggle" data-id="${this._cfg.power.eggCooker}">
-            <div class="hw-dev-name">蒸蛋器</div><div class="hw-dev-st">${eggOn ? '加热中' : '关闭'}</div>
+        </div>
+
+        <div class="hw-card">
+          <div class="hw-card-head"><div class="hw-card-title">全屋灯光</div></div>
+          <div class="hw-dev-grid">${lightCards}</div>
+        </div>
+
+        <div class="hw-card">
+          <div class="hw-card-head"><div class="hw-card-title">电源 · 厨电</div></div>
+          <div class="hw-dev-grid">
+            ${sws}
+            <div class="hw-dev-tile ${eggOn ? 'on' : ''}" data-act="toggle" data-id="${this._cfg.power.eggCooker}">
+              <div class="hw-dev-name">蒸蛋器</div><div class="hw-dev-st">${eggOn ? '加热中' : '关闭'}</div>
+            </div>
+            <div class="hw-dev-tile ${stmOn ? 'on' : ''}" data-act="toggle" data-id="${this._cfg.power.steamer}">
+              <div class="hw-dev-name">蒸锅</div><div class="hw-dev-st">${stmOn ? '加热中' : '关闭'}</div>
+            </div>
           </div>
-          <div class="hw-dev-tile ${stmOn ? 'on' : ''}" data-act="toggle" data-id="${this._cfg.power.steamer}">
-            <div class="hw-dev-name">蒸锅</div><div class="hw-dev-st">${stmOn ? '加热中' : '关闭'}</div>
-          </div>
-        </div>`;
-      }
+        </div>
+      `;
 
       box.querySelectorAll('[data-act]').forEach(el => {
         el.addEventListener('click', () => {
