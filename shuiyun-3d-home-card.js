@@ -31,6 +31,7 @@ window.SHUIYUN_CONFIG = {
   occBedroom: 'binary_sensor.izq_cn_705201588_trio_occupancy_status_p_2_1',
   occBath: 'binary_sensor.izq_cn_1101229687_24_occupancy_status_p_2_1',
   occBalcony: 'binary_sensor.linp_cn_blt_3_1racku35scg00_es5b_occupancy_status_p_2_1078',
+  occHallNoMotion: 'sensor.xiaomi_cn_blt_3_1hdpem9a8kk00_pir1_no_motion_duration_p_2_1024',
   occHouseEmpty: 'binary_sensor.quan_wu_wu_ren',
 
   // 空调 / 净化 / 加湿
@@ -1103,7 +1104,9 @@ window.SHUIYUN_CONFIG = {
                   <div class="hw-kv"><div class="hw-kv-label">主卧存在</div><div class="hw-kv-val" id="syOccBed">--</div></div>
                   <div class="hw-kv"><div class="hw-kv-label">卫生间</div><div class="hw-kv-val" id="syOccBath">--</div></div>
                   <div class="hw-kv"><div class="hw-kv-label">阳台存在</div><div class="hw-kv-val" id="syOccBal">--</div></div>
+                  <div class="hw-kv"><div class="hw-kv-label">走廊存在</div><div class="hw-kv-val" id="syOccHall">--</div></div>
                   <div class="hw-kv"><div class="hw-kv-label">全屋状态</div><div class="hw-kv-val" id="syOccAll">--</div></div>
+                  <div class="hw-kv"><div class="hw-kv-label">卧室空调</div><div class="hw-kv-val" id="syAcStatus">--</div></div>
                   <div class="hw-kv"><div class="hw-kv-label">电脑座功率</div><div class="hw-kv-val" id="syDeskPower">-- W</div></div>
                   <div class="hw-kv"><div class="hw-kv-label">床头柜功率</div><div class="hw-kv-val" id="syBedPower">-- W</div></div>
                 </div>
@@ -1743,7 +1746,22 @@ window.SHUIYUN_CONFIG = {
       this.shadowRoot.getElementById('syOccBed').textContent = this._st(this._cfg.occBedroom)?.state === 'on' ? '有人' : '无人';
       this.shadowRoot.getElementById('syOccBath').textContent = this._st(this._cfg.occBath)?.state === 'on' ? '有人' : '无人';
       this.shadowRoot.getElementById('syOccBal').textContent = this._st(this._cfg.occBalcony)?.state === 'on' ? '有人' : '无人';
+      const hallDur = Number(this._st(this._cfg.occHallNoMotion)?.state);
+      const hallEl = this.shadowRoot.getElementById('syOccHall');
+      if (hallEl) {
+        const hallOn = Number.isFinite(hallDur) && hallDur < 60;
+        hallEl.textContent = Number.isFinite(hallDur) ? (hallOn ? '有人' : '无人') : '--';
+        hallEl.style.color = hallOn ? '#34d399' : '';
+      }
       this.shadowRoot.getElementById('syOccAll').textContent = this._st(this._cfg.occHouseEmpty)?.state === 'on' ? '无人' : '有人';
+      const acStObj = this._st(this._cfg.ac.id);
+      const acEl = this.shadowRoot.getElementById('syAcStatus');
+      if (acEl) {
+        const acMode = acStObj?.state || 'off';
+        const acTemp = acStObj?.attributes?.temperature;
+        acEl.textContent = acMode !== 'off' ? `${HVAC_ZH[acMode] || acMode}${acTemp ? ' ' + acTemp + '°C' : ''}` : '已关闭';
+        acEl.style.color = acMode === 'heat' ? '#fbbf24' : (acMode !== 'off' ? '#38bdf8' : '');
+      }
       this.shadowRoot.getElementById('syDeskPower').textContent = `${this._st(this._cfg.power.desk)?.state ?? '--'} W`;
       this.shadowRoot.getElementById('syBedPower').textContent = `${this._st(this._cfg.power.bedside)?.state ?? '--'} W`;
 
