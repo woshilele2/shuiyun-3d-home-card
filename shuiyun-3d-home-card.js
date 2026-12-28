@@ -26,6 +26,7 @@ window.SHUIYUN_CONFIG = {
   doorLockState: 'sensor.loock_cn_1196032445_fcl201_door_state_p_3_1021',
   doorContact: 'binary_sensor.entry_door_contact',
   doorBat: 'sensor.loock_cn_1196032445_fcl201_battery_level_p_10_1',
+  doorCamera: 'camera.shui_yun_xin_cheng_lou_ti_kou',
   rainSensor: 'binary_sensor.linp_cn_blt_3_1hcn107qkk400_rs1bb_submersion_state_p_2_1006',
   occBedroom: 'binary_sensor.izq_cn_705201588_trio_occupancy_status_p_2_1',
   occBath: 'binary_sensor.izq_cn_1101229687_24_occupancy_status_p_2_1',
@@ -121,6 +122,7 @@ window.SHUIYUN_CONFIG = {
   // 3D 空间悬浮标签锚点（分散布置，避免重叠）
   pins: [
     { key: 'pin_door', kind: 'door', cat: 'security', label: '入户门锁', entity: 'lock.entry_door', pos: [-4.8, 1.55, 1.2] },
+    { key: 'pin_camera', kind: 'camera', cat: 'security', label: '楼道监控', entity: 'camera.shui_yun_xin_cheng_lou_ti_kou', pos: [-4.95, 2.25, 0.3] },
     { key: 'pin_hall_light', kind: 'light', cat: 'light', label: '过道灯', entity: 'switch.lumi_cn_lumi_158d0002bffdbc_v1_on_p_2_1', pos: [-3.55, 1.85, 1.2] },
     { key: 'pin_bath_light', kind: 'light', cat: 'light', label: '卫生间灯', entity: 'switch.lumi_cn_lumi_158d0002bffdbc_v1_on_p_3_1', pos: [-3.55, 1.85, -0.9] },
     { key: 'pin_north_win', kind: 'window', cat: 'climate', label: '北窗户', entity: 'cover.linp_cn_1100595846_wd1lb_s_2_window_opener', pos: [-3.55, 1.65, -2.1] },
@@ -249,6 +251,10 @@ window.SHUIYUN_CONFIG = {
       this.curtainRight = null;
       this.eastWinPane = null;
       this.northWinPane = null;
+      this.eastWinTargetOpen = 0;
+      this.northWinTargetOpen = 0;
+      this.eastWinCurrentOpen = 0;
+      this.northWinCurrentOpen = 0;
       this.eggGlowMat = null;
       this.steamerGlowMat = null;
 
@@ -449,6 +455,14 @@ window.SHUIYUN_CONFIG = {
       const lockStrip = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.32, 0.06), this.doorGlowMat);
       lockStrip.position.set(-4.79, 1.15, 0.85);
       this.houseGroup.add(lockStrip);
+
+      // 门外楼道监控摄像头模型
+      const camBody = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.10, 0.10), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
+      camBody.position.set(-4.95, 2.20, 0.35);
+      const camLens = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.04, 12), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+      camLens.rotation.z = Math.PI / 2;
+      camLens.position.set(-5.03, 2.20, 0.35);
+      this.houseGroup.add(camBody, camLens);
 
       // 南侧外墙（z = +2.1）：西(-4.8) 到东(+4.8)
       this._addWall(-4.8, 2.1, 4.8, 2.1, 0.18, 2.45);
@@ -711,6 +725,18 @@ window.SHUIYUN_CONFIG = {
         this.doorGlowMat.emissive.setHex(col);
       }
 
+      // 阳台大窗 & 卫生间北窗开合度
+      const eastWinObj = states[this.config.windows.eastBalcony];
+      if (eastWinObj) {
+        const p = eastWinObj.attributes?.current_position;
+        this.eastWinTargetOpen = p != null && !isNaN(p) ? Math.max(0, Math.min(1, p / 100)) : (eastWinObj.state === 'open' ? 1 : 0);
+      }
+      const northWinObj = states[this.config.windows.northBath];
+      if (northWinObj) {
+        const p = northWinObj.attributes?.current_position;
+        this.northWinTargetOpen = p != null && !isNaN(p) ? Math.max(0, Math.min(1, p / 100)) : (northWinObj.state === 'open' ? 1 : 0);
+      }
+
       // 蒸蛋器 / 蒸锅指示灯
       const eggOn = states[this.config.power.eggCooker]?.state === 'on';
       if (this.eggGlowMat) {
@@ -857,6 +883,16 @@ window.SHUIYUN_CONFIG = {
         this.curtainRight.scale.z = scaleZ;
         this.curtainLeft.position.z = -0.25 + (0.95 * scaleZ) / 2;
         this.curtainRight.position.z = 1.65 - (0.95 * scaleZ) / 2;
+      }
+
+      // 推窗器开窗平滑动画（外推偏转/微移）
+      this.eastWinCurrentOpen += (this.eastWinTargetOpen - this.eastWinCurrentOpen) * 0.08;
+      if (this.eastWinPane) {
+        this.eastWinPane.position.x = 4.8 + this.eastWinCurrentOpen * 0.28;
+      }
+      this.northWinCurrentOpen += (this.northWinTargetOpen - this.northWinCurrentOpen) * 0.08;
+      if (this.northWinPane) {
+        this.northWinPane.position.z = -2.1 - this.northWinCurrentOpen * 0.24;
       }
 
       this.renderer.render(this.scene, this.camera);
@@ -1014,7 +1050,10 @@ window.SHUIYUN_CONFIG = {
               <div class="hw-card">
                 <div class="hw-card-head">
                   <div class="hw-card-title">安防与在屋</div>
-                  <button class="hw-link-btn" id="syLockBtn">门锁详情</button>
+                  <div style="display:flex;gap:6px">
+                    <button class="hw-link-btn" id="syCamBtn">📹 监控</button>
+                    <button class="hw-link-btn" id="syLockBtn">门锁</button>
+                  </div>
                 </div>
                 <div class="hw-lock-hero">
                   <div>
@@ -1180,6 +1219,12 @@ window.SHUIYUN_CONFIG = {
         this._openLightModal(lightCfg);
       } else if (pin.kind === 'light') {
         this._toggleEntity(pin.entity);
+      } else if (pin.kind === 'purifier') {
+        this._openPurifierModal();
+      } else if (pin.kind === 'window') {
+        this._openCoverModal(pin.entity, pin.label);
+      } else if (pin.kind === 'camera') {
+        this._openCameraModal();
       } else {
         this._moreInfo(pin.entity);
       }
@@ -1203,7 +1248,104 @@ window.SHUIYUN_CONFIG = {
 
     _closeLightModal() {
       this._modalLightId = null;
+      if (this._camTimer) { clearInterval(this._camTimer); this._camTimer = null; }
       this.shadowRoot.getElementById('syLightModal')?.classList.remove('open');
+    }
+
+    _openPurifierModal() {
+      this._modalLightId = null;
+      const eid = this._cfg.purifier.id;
+      const st = this._st(eid);
+      const isOn = st?.state === 'on';
+      const pct = st?.attributes?.percentage ?? (isOn ? 50 : 0);
+      this.shadowRoot.getElementById('syModalTitle').textContent = 'zA1 空气净化器';
+      const body = this.shadowRoot.getElementById('syModalBody');
+      body.innerHTML = `
+        <div class="hw-slider-row">
+          <div class="hw-slider-head"><span>风速档位</span><strong id="mPurVal" style="color:#34d399">${pct}%</strong></div>
+          <input class="hw-pill-slider bri" id="mPurBri" type="range" min="0" max="100" value="${pct}" />
+        </div>
+        <div class="hw-preset-grid">
+          <button class="hw-preset-btn" data-sp="40">🌙 静音<span class="hw-preset-sub">40%</span></button>
+          <button class="hw-preset-btn" data-sp="65">🍃 标准<span class="hw-preset-sub">65%</span></button>
+          <button class="hw-preset-btn" data-sp="88">💨 强力<span class="hw-preset-sub">88%</span></button>
+          <button class="hw-preset-btn" data-sp="100">🚀 全速<span class="hw-preset-sub">100%</span></button>
+        </div>
+        <div class="hw-modal-actions">
+          <button class="hw-action-btn ${isOn ? 'danger' : 'primary'}" id="mPurTog">${isOn ? '关闭净化器' : '开启净化器'}</button>
+        </div>
+      `;
+      this.shadowRoot.getElementById('syLightModal').classList.add('open');
+      const sl = body.querySelector('#mPurBri');
+      sl.oninput = () => { body.querySelector('#mPurVal').textContent = sl.value + '%'; };
+      sl.onchange = () => {
+        const v = Number(sl.value);
+        if (v === 0) this._callService('fan', 'turn_off', { entity_id: eid });
+        else this._callService('fan', 'set_percentage', { entity_id: eid, percentage: v });
+      };
+      body.querySelectorAll('[data-sp]').forEach(b => {
+        b.onclick = () => {
+          const v = Number(b.dataset.sp);
+          sl.value = v;
+          body.querySelector('#mPurVal').textContent = v + '%';
+          this._callService('fan', 'set_percentage', { entity_id: eid, percentage: v });
+        };
+      });
+      body.querySelector('#mPurTog').onclick = () => { this._toggleEntity(eid); this._closeLightModal(); };
+    }
+
+    _openCoverModal(eid, title) {
+      this._modalLightId = null;
+      const st = this._st(eid);
+      const pos = st?.attributes?.current_position ?? (st?.state === 'open' ? 100 : 0);
+      this.shadowRoot.getElementById('syModalTitle').textContent = title || '推窗器控制';
+      const body = this.shadowRoot.getElementById('syModalBody');
+      body.innerHTML = `
+        <div class="hw-slider-row">
+          <div class="hw-slider-head"><span>开合幅度</span><strong id="mCovVal" style="color:#bae6fd">${pos}%</strong></div>
+          <input class="hw-pill-slider bri" id="mCovPos" type="range" min="0" max="100" value="${pos}" />
+        </div>
+        <div class="hw-modal-actions">
+          <button class="hw-action-btn primary" id="mCovOpen">全开</button>
+          <button class="hw-action-btn warm" id="mCovStop">暂停</button>
+          <button class="hw-action-btn danger" id="mCovClose">关闭</button>
+        </div>
+      `;
+      this.shadowRoot.getElementById('syLightModal').classList.add('open');
+      const sl = body.querySelector('#mCovPos');
+      sl.oninput = () => { body.querySelector('#mCovVal').textContent = sl.value + '%'; };
+      sl.onchange = () => this._callService('cover', 'set_cover_position', { entity_id: eid, position: Number(sl.value) });
+      body.querySelector('#mCovOpen').onclick = () => { this._callService('cover', 'open_cover', { entity_id: eid }); this._closeLightModal(); };
+      body.querySelector('#mCovStop').onclick = () => this._callService('cover', 'stop_cover', { entity_id: eid });
+      body.querySelector('#mCovClose').onclick = () => { this._callService('cover', 'close_cover', { entity_id: eid }); this._closeLightModal(); };
+    }
+
+    _openCameraModal() {
+      this._modalLightId = null;
+      const eid = this._cfg.doorCamera;
+      const st = this._st(eid);
+      const token = st?.attributes?.access_token || '';
+      const baseImg = token ? `/api/camera_proxy/${eid}?token=${token}` : (st?.attributes?.entity_picture || '');
+      this.shadowRoot.getElementById('syModalTitle').textContent = '楼道实时监控 · 水韵新城楼梯口';
+      const body = this.shadowRoot.getElementById('syModalBody');
+      body.innerHTML = `
+        <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(148,163,184,0.28);background:#09141a;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center">
+          ${baseImg ? `<img id="mCamImg" src="${baseImg}&t=${Date.now()}" style="width:100%;height:100%;object-fit:cover" />` : `<div style="font-size:16px;color:#94a3b8">当前摄像头离线或无画面令牌</div>`}
+        </div>
+        <div class="hw-modal-actions">
+          <button class="hw-action-btn primary" id="mCamRefresh">刷新画面</button>
+          <button class="hw-action-btn" id="mCamMore">原生直播详情</button>
+        </div>
+      `;
+      this.shadowRoot.getElementById('syLightModal').classList.add('open');
+      const img = body.querySelector('#mCamImg');
+      if (img && baseImg) {
+        this._camTimer = setInterval(() => {
+          img.src = `${baseImg}&t=${Date.now()}`;
+        }, 2500);
+        body.querySelector('#mCamRefresh').onclick = () => { img.src = `${baseImg}&t=${Date.now()}`; };
+      }
+      body.querySelector('#mCamMore').onclick = () => { this._closeLightModal(); this._moreInfo(eid); };
     }
 
     _renderLightModal() {
@@ -1289,6 +1431,7 @@ window.SHUIYUN_CONFIG = {
         this._searchText = (e.target.value || '').trim().toLowerCase();
       });
       sr.getElementById('syLockBtn').addEventListener('click', () => this._moreInfo(this._cfg.doorLock));
+      sr.getElementById('syCamBtn').addEventListener('click', () => this._openCameraModal());
 
       sr.getElementById('syEnvSeg').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-metric]');
@@ -1451,21 +1594,21 @@ window.SHUIYUN_CONFIG = {
               <div class="hw-dev-name">卧室空调</div>
               <div class="hw-dev-st">${HVAC_ZH[ac?.state] || ac?.state || '--'} ${ac?.attributes?.temperature ? ac.attributes.temperature + '°C' : ''}</div>
             </div>
-            <div class="hw-dev ${pur?.state === 'on' ? 'on' : ''}" data-act="toggle" data-id="${this._cfg.purifier.id}">
+            <div class="hw-dev ${pur?.state === 'on' ? 'on' : ''}" data-act="purifier" data-id="${this._cfg.purifier.id}">
               <div class="hw-dev-name">zA1 净化器</div>
-              <div class="hw-dev-st">${pur?.state === 'on' ? (pur.attributes?.percentage ?? 0) + '%' : '已关闭'}</div>
+              <div class="hw-dev-st">${pur?.state === 'on' ? (pur.attributes?.percentage ?? 0) + '%' : '已关闭 · 点开调速'}</div>
             </div>
             <div class="hw-dev ${hum?.state === 'on' ? 'on' : ''}" data-act="toggle" data-id="${this._cfg.humidifier.id}">
               <div class="hw-dev-name">卧室加湿器</div>
               <div class="hw-dev-st">${this._st(this._cfg.humidifier.status)?.state || (hum?.state === 'on' ? '运行中' : '已关闭')}</div>
             </div>
-            <div class="hw-dev" data-act="info" data-id="${this._cfg.windows.eastBalcony}">
+            <div class="hw-dev ${this._st(this._cfg.windows.eastBalcony)?.state === 'open' ? 'on' : ''}" data-act="cover" data-id="${this._cfg.windows.eastBalcony}" data-title="阳台大窗推窗器">
               <div class="hw-dev-name">阳台大窗</div>
-              <div class="hw-dev-st">${this._st(this._cfg.windows.eastBalcony)?.state === 'open' ? '已开启' : '已关闭'}</div>
+              <div class="hw-dev-st">${this._st(this._cfg.windows.eastBalcony)?.state === 'open' ? '已开启 · 点开控制' : '已关闭 · 点开控制'}</div>
             </div>
-            <div class="hw-dev" data-act="info" data-id="${this._cfg.windows.northBath}">
+            <div class="hw-dev ${this._st(this._cfg.windows.northBath)?.state === 'open' ? 'on' : ''}" data-act="cover" data-id="${this._cfg.windows.northBath}" data-title="卫生间北窗推窗器">
               <div class="hw-dev-name">卫生间北窗</div>
-              <div class="hw-dev-st">${this._st(this._cfg.windows.northBath)?.state === 'open' ? '已开启' : '已关闭'}</div>
+              <div class="hw-dev-st">${this._st(this._cfg.windows.northBath)?.state === 'open' ? '已开启 · 点开控制' : '已关闭 · 点开控制'}</div>
             </div>
             <div class="hw-dev" data-act="info" data-id="${this._cfg.curtain.id}">
               <div class="hw-dev-name">推门窗帘</div>
@@ -1519,10 +1662,15 @@ window.SHUIYUN_CONFIG = {
       box.querySelectorAll('[data-act]').forEach(el => {
         el.addEventListener('click', () => {
           const id = el.dataset.id;
-          if (el.dataset.act === 'toggle') this._toggleEntity(id);
-          else if (el.dataset.act === 'tune') {
+          const act = el.dataset.act;
+          if (act === 'toggle') this._toggleEntity(id);
+          else if (act === 'tune') {
             const lightCfg = this._cfg.lights.find(l => l.id === id);
             if (lightCfg) this._openLightModal(lightCfg);
+          } else if (act === 'purifier') {
+            this._openPurifierModal();
+          } else if (act === 'cover') {
+            this._openCoverModal(id, el.dataset.title);
           } else this._moreInfo(id);
         });
       });
