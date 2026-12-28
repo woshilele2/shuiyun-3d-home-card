@@ -1508,6 +1508,22 @@ window.SHUIYUN_CONFIG = {
 
     _st(id) { return this._hass?.states?.[id]; }
 
+    _calcRightSig() {
+      const ids = [
+        this._cfg.ac.id, this._cfg.purifier.id, this._cfg.humidifier.id, this._cfg.humidifier.status,
+        this._cfg.curtain.id, this._cfg.windows.eastBalcony, this._cfg.windows.northBath,
+        this._cfg.power.eggCooker, this._cfg.power.steamer,
+        ...this._cfg.lights.map(l => l.id),
+        ...this._cfg.switches.map(s => s.id)
+      ];
+      return ids.map(id => {
+        const st = this._st(id);
+        if (!st) return '';
+        const a = st.attributes || {};
+        return `${st.state}|${a.brightness ?? ''}|${a.color_temp_kelvin ?? ''}|${a.current_position ?? ''}|${a.percentage ?? ''}|${a.temperature ?? ''}`;
+      }).join(';');
+    }
+
     _renderState() {
       if (!this._hass) return;
       if (this._scene) this._scene.updateFromHass(this._hass);
@@ -1551,7 +1567,11 @@ window.SHUIYUN_CONFIG = {
       this.shadowRoot.getElementById('syBedPower').textContent = `${this._st(this._cfg.power.bedside)?.state ?? '--'} W`;
 
       this._renderEnv();
-      this._renderRight();
+      const rSig = this._calcRightSig();
+      if (rSig !== this._lastRightSig && !this._isDraggingSlider) {
+        this._lastRightSig = rSig;
+        this._renderRight();
+      }
       this._updatePinsText();
       if (this._modalLightId) this._renderLightModal();
     }
