@@ -274,25 +274,25 @@ window.SHUIYUN_CONFIG = {
       const isNarrowLandscape = aspect >= 0.85 && aspect < 1.15;
       if (mode === 'top') {
         return {
-          spherical: { theta: 0.0, phi: 0.06, radius: isPortrait ? 20.5 : (isNarrowLandscape ? 17.5 : 15.8) },
+          spherical: { theta: 0.0, phi: 0.06, radius: isPortrait ? 17.5 : (isNarrowLandscape ? 14.5 : 12.6) },
           lookAt: [0, 0, 0]
         };
       }
       if (isPortrait) {
         return {
-          spherical: { theta: 0.55, phi: 0.72, radius: 19.5 },
+          spherical: { theta: 0.55, phi: 0.70, radius: 16.5 },
           lookAt: [0, 0.1, 0]
         };
       }
       if (isNarrowLandscape) {
         return {
-          spherical: { theta: 0.35, phi: 0.82, radius: 16.5 },
+          spherical: { theta: 0.32, phi: 0.76, radius: 13.2 },
           lookAt: [0, 0.15, 0]
         };
       }
       return {
-        spherical: { theta: 0.38, phi: 0.82, radius: 14.8 },
-        lookAt: [0, 0.15, 0.1]
+        spherical: { theta: 0.32, phi: 0.74, radius: 11.4 },
+        lookAt: [0, 0.15, 0.05]
       };
     }
 
