@@ -77,11 +77,17 @@ window.SHUIYUN_CONFIG = {
     eggCooker: 'switch.lemesh_cn_1099978246_sw0a04_on_p_2_1',
     steamer: 'switch.lemesh_cn_1101108340_sw0a04_on_p_2_1',
     deskPlugs: [
+      { id: 'switch.ztc1_46_plug_0', name: '空1' },
+      { id: 'switch.ztc1_46_plug_1', name: '空2' },
       { id: 'switch.ztc1_46_plug_2', name: '显示器' },
       { id: 'switch.ztc1_46_plug_3', name: '电视插座' },
-      { id: 'switch.ztc1_46_plug_4', name: '电脑电源' }
+      { id: 'switch.ztc1_46_plug_4', name: '电脑电源' },
+      { id: 'switch.ztc1_46_plug_5', name: '空6' }
     ],
     bedPlugs: [
+      { id: 'switch.ztc1_4e_plug_0', name: '空口1' },
+      { id: 'switch.ztc1_4e_plug_1', name: '空口2' },
+      { id: 'switch.ztc1_4e_plug_2', name: '空口3' },
       { id: 'switch.ztc1_4e_plug_3', name: 'VR 充电' },
       { id: 'switch.ztc1_4e_plug_4', name: '苹果充电' },
       { id: 'switch.ztc1_4e_plug_5', name: 'C 口充电' }
@@ -1907,11 +1913,27 @@ window.SHUIYUN_CONFIG = {
 
         <div class="hw-card">
           <div class="hw-card-head">
-            <div class="hw-card-title">智能插座</div>
-            <div class="hw-card-sub">桌 ${this._st(this._cfg.power.desk)?.state ?? '--'}W · 床 ${this._st(this._cfg.power.bedside)?.state ?? '--'}W</div>
+            <div class="hw-card-title">电脑座插座</div>
+            <div class="hw-card-sub">${this._st(this._cfg.power.desk)?.state ?? '--'} W</div>
           </div>
           <div class="hw-dev-grid-3">
-            ${[...this._cfg.power.deskPlugs, ...this._cfg.power.bedPlugs].map(p => {
+            ${this._cfg.power.deskPlugs.map(p => {
+              const on = this._st(p.id)?.state === 'on';
+              return `<div class="hw-dev-tile ${on ? 'on' : ''}" data-act="toggle" data-id="${p.id}">
+                <div class="hw-dev-name">${p.name}</div>
+                <div class="hw-dev-st">${on ? '通电' : '断电'}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="hw-card">
+          <div class="hw-card-head">
+            <div class="hw-card-title">床头柜插座</div>
+            <div class="hw-card-sub">${this._st(this._cfg.power.bedside)?.state ?? '--'} W</div>
+          </div>
+          <div class="hw-dev-grid-3">
+            ${this._cfg.power.bedPlugs.map(p => {
               const on = this._st(p.id)?.state === 'on';
               return `<div class="hw-dev-tile ${on ? 'on' : ''}" data-act="toggle" data-id="${p.id}">
                 <div class="hw-dev-name">${p.name}</div>
