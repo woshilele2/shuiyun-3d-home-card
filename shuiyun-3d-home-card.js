@@ -337,16 +337,16 @@ window.SHUIYUN_CONFIG = {
       this.renderer.shadowMap.enabled = !this.isAppleTouch;
       if (!this.isAppleTouch) this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      this.renderer.toneMappingExposure = 1.15;
+      this.renderer.toneMappingExposure = 1.22;
       this.container.appendChild(this.renderer.domElement);
 
       this.renderer.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault(), false);
       this.renderer.domElement.addEventListener('webglcontextrestored', () => this.resize(), false);
 
-      this.hemiLight = new THREE.HemisphereLight(0x88b4cc, 0x0f1a22, 0.55);
+      this.hemiLight = new THREE.HemisphereLight(0xb8e1f5, 0x243b4a, 0.95);
       this.scene.add(this.hemiLight);
 
-      this.dirLight = new THREE.DirectionalLight(0xcbe8ff, 0.65);
+      this.dirLight = new THREE.DirectionalLight(0xe0f2fe, 1.05);
       this.dirLight.position.set(6, 14, 9);
       if (!this.isAppleTouch) {
         this.dirLight.castShadow = true;
@@ -359,10 +359,10 @@ window.SHUIYUN_CONFIG = {
       }
       this.scene.add(this.dirLight);
 
-      const grid = new THREE.GridHelper(20, 20, 0x163840, 0x0e2229);
+      const grid = new THREE.GridHelper(20, 20, 0x265c66, 0x16323b);
       grid.position.y = -0.14;
       grid.material.transparent = true;
-      grid.material.opacity = 0.45;
+      grid.material.opacity = 0.52;
       this.scene.add(grid);
 
       this.houseGroup = new THREE.Group();
@@ -456,18 +456,18 @@ window.SHUIYUN_CONFIG = {
     }
 
     _buildArchitecture() {
-      this.wallMat = new THREE.MeshStandardMaterial({ color: 0x4b5c6e, roughness: 0.82, metalness: 0.06 });
-      this.wallCapMat = new THREE.MeshStandardMaterial({ color: 0x1d2d38, roughness: 0.45, metalness: 0.28 });
-      this.wallEdgeMat = new THREE.LineBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.22 });
-      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, roughness: 0.1, metalness: 0.2 });
+      this.wallMat = new THREE.MeshStandardMaterial({ color: 0x7a90a4, roughness: 0.72, metalness: 0.05 });
+      this.wallCapMat = new THREE.MeshStandardMaterial({ color: 0x2d4252, roughness: 0.45, metalness: 0.2 });
+      this.wallEdgeMat = new THREE.LineBasicMaterial({ color: 0x6ee7b7, transparent: true, opacity: 0.30 });
+      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.32, roughness: 0.08, metalness: 0.15 });
 
-      const woodTex = makeWoodTexture('#7c6047', '#71563f');
-      const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.72, metalness: 0.05 });
-      const bathTileMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#5a6b73', 'rgba(0,0,0,0.2)', 3), roughness: 0.55, metalness: 0.08 });
-      const balTileMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#737a76', 'rgba(0,0,0,0.16)', 3), roughness: 0.65 });
+      const woodTex = makeWoodTexture('#a37d5c', '#916c4d');
+      const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.68, metalness: 0.04 });
+      const bathTileMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#6c8491', 'rgba(255,255,255,0.14)', 3), roughness: 0.5, metalness: 0.06 });
+      const balTileMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#87948d', 'rgba(255,255,255,0.12)', 3), roughness: 0.58 });
 
       // 整体外框底座
-      const baseMat = new THREE.MeshStandardMaterial({ color: 0x101c22, roughness: 0.9 });
+      const baseMat = new THREE.MeshStandardMaterial({ color: 0x1a2c38, roughness: 0.85 });
       this._addSlab(-4.92, -2.22, 4.92, 2.22, -0.14, 0.14, baseMat, false);
 
       // 三区地板：走廊+卫生间(-4.8~-2.3), 卧室(-2.3~+2.3), 阳台厨房(+2.3~+4.8)
@@ -545,13 +545,13 @@ window.SHUIYUN_CONFIG = {
     }
 
     _buildFurniture() {
-      const darkWood = new THREE.MeshStandardMaterial({ color: 0x3f2e24, roughness: 0.7 });
-      const lightWood = new THREE.MeshStandardMaterial({ color: 0x8d6e53, roughness: 0.72 });
-      const fabricBed = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 });
-      const sheetMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 });
-      const ceramic = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.05 });
-      const counterMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.4, metalness: 0.1 });
-      const metalDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.6 });
+      const darkWood = new THREE.MeshStandardMaterial({ color: 0x6b503e, roughness: 0.65 });
+      const lightWood = new THREE.MeshStandardMaterial({ color: 0xb08b6a, roughness: 0.68 });
+      const fabricBed = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
+      const sheetMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.82 });
+      const ceramic = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.04 });
+      const counterMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.35, metalness: 0.08 });
+      const metalDark = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.5 });
 
       // === 卫生间 (x: -4.8 ~ -2.3, z: -2.1 ~ +0.3) ===
       // 智能马桶
@@ -681,8 +681,8 @@ window.SHUIYUN_CONFIG = {
 
       const sunState = states[this.config.sun]?.state;
       const effectiveDay = this.dayMode === 'day' || (this.dayMode === 'auto' && sunState === 'above_horizon');
-      this.hemiLight.intensity = effectiveDay ? 1.25 : 0.78;
-      this.dirLight.intensity = effectiveDay ? 1.25 : 0.85;
+      this.hemiLight.intensity = effectiveDay ? 1.40 : 0.95;
+      this.dirLight.intensity = effectiveDay ? 1.35 : 1.05;
 
       // 10 路灯光更新
       for (const [id, node] of this.lightNodes.entries()) {
