@@ -26,6 +26,7 @@ window.SHUIYUN_CONFIG = {
   doorLockState: 'sensor.loock_cn_1196032445_fcl201_door_state_p_3_1021',
   doorContact: 'binary_sensor.entry_door_contact',
   doorBat: 'sensor.loock_cn_1196032445_fcl201_battery_level_p_10_1',
+  doorBatSub: 'sensor.loock_cn_1196032445_fcl201_battery_level_p_4_1003',
   doorCamera: 'camera.shui_yun_xin_cheng_lou_ti_kou',
   rainSensor: 'binary_sensor.linp_cn_blt_3_1hcn107qkk400_rs1bb_submersion_state_p_2_1006',
   occBedroom: 'binary_sensor.izq_cn_705201588_trio_occupancy_status_p_2_1',
@@ -1733,7 +1734,9 @@ window.SHUIYUN_CONFIG = {
         lockEl.style.color = locked ? '#34d399' : '#f43f5e';
       }
       if (lockSub) {
-        lockSub.textContent = `门锁电量 ${this._st(this._cfg.doorBat)?.state ?? '--'}%`;
+        const b1 = this._st(this._cfg.doorBat)?.state ?? '--';
+        const b2 = this._st(this._cfg.doorBatSub)?.state ?? '--';
+        lockSub.textContent = `主电池 ${b1}% · 备用 ${b2}%`;
       }
 
       const rain = this._st(this._cfg.rainSensor)?.state === 'on';
