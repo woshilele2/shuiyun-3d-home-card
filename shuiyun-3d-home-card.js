@@ -432,18 +432,18 @@ window.SHUIYUN_CONFIG = {
     }
 
     _buildArchitecture() {
-      this.wallMat = new THREE.MeshStandardMaterial({ color: 0x566c7e, roughness: 0.78, metalness: 0.06 });
-      this.wallCapMat = new THREE.MeshStandardMaterial({ color: 0x94b8cc, roughness: 0.45, metalness: 0.2 });
-      this.wallEdgeMat = new THREE.LineBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.24 });
-      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.32, roughness: 0.08 });
+      this.wallMat = new THREE.MeshStandardMaterial({ color: 0x4b5c6e, roughness: 0.82, metalness: 0.06 });
+      this.wallCapMat = new THREE.MeshStandardMaterial({ color: 0x1d2d38, roughness: 0.45, metalness: 0.28 });
+      this.wallEdgeMat = new THREE.LineBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.22 });
+      const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.28, roughness: 0.1, metalness: 0.2 });
 
-      const woodTex = makeWoodTexture('#8a664b', '#78573f');
-      const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.7, metalness: 0.04 });
-      const bathTileMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#3c4f5c', '#2b3a45', 4), roughness: 0.52 });
-      const balTileMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#475966', '#354450', 4), roughness: 0.55 });
+      const woodTex = makeWoodTexture('#7c6047', '#71563f');
+      const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.72, metalness: 0.05 });
+      const bathTileMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#5a6b73', 'rgba(0,0,0,0.2)', 3), roughness: 0.55, metalness: 0.08 });
+      const balTileMat = new THREE.MeshStandardMaterial({ map: makeTileTexture('#737a76', 'rgba(0,0,0,0.16)', 3), roughness: 0.65 });
 
       // 整体外框底座
-      const baseMat = new THREE.MeshStandardMaterial({ color: 0x132129, roughness: 0.88 });
+      const baseMat = new THREE.MeshStandardMaterial({ color: 0x101c22, roughness: 0.9 });
       this._addSlab(-4.92, -2.22, 4.92, 2.22, -0.14, 0.14, baseMat, false);
 
       // 三区地板：走廊+卫生间(-4.8~-2.3), 卧室(-2.3~+2.3), 阳台厨房(+2.3~+4.8)
