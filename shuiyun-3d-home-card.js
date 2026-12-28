@@ -74,8 +74,9 @@ window.SHUIYUN_CONFIG = {
     steamer: 'switch.lemesh_cn_1101108340_sw0a04_on_p_2_1'
   },
 
-  // 10 路灯光（含筒灯1-5、吸顶灯、夜灯、过道灯、卫生间灯、阳台灯）
+  // 11 路灯光（照明灯组 + 吸顶灯 + 夜灯 + 筒灯1-5 + 过道/卫生间/阳台）
   lights: [
+    { id: 'light.mijia_cn_group_1782318906065702914_group3_s_2_light', name: '照明灯组', room: 'bedroom', type: 'light', pos: [0.0, 2.38, 0.0], intensity: 0, radius: 0, dimmable: true, isGroup: true },
     { id: 'light.ftd_cn_1099192814_ftdlmp_s_2_light', name: '卧室吸顶灯', room: 'bedroom', type: 'light', pos: [0.0, 2.38, 0.0], intensity: 2.2, radius: 3.6, dimmable: true },
     { id: 'light.mvs_cn_1100307683_wy0a02_s_2_light', name: '卧室夜灯', room: 'bedroom', type: 'light', pos: [-1.65, 0.65, -1.55], intensity: 0.95, radius: 1.9, dimmable: true },
     { id: 'light.yeelink_cn_1084994176_light3_s_2', name: '筒灯 1', room: 'bedroom', type: 'light', pos: [-1.5, 2.38, -1.3], intensity: 0.85, radius: 1.8, dimmable: true },
@@ -277,24 +278,24 @@ window.SHUIYUN_CONFIG = {
       const isNarrowLandscape = aspect >= 0.85 && aspect < 1.15;
       if (mode === 'top') {
         return {
-          spherical: { theta: 0.0, phi: 0.06, radius: isPortrait ? 17.5 : (isNarrowLandscape ? 14.5 : 12.6) },
+          spherical: { theta: Math.PI, phi: 0.06, radius: isPortrait ? 17.5 : (isNarrowLandscape ? 14.5 : 12.6) },
           lookAt: [0, 0, 0]
         };
       }
       if (isPortrait) {
         return {
-          spherical: { theta: 0.55, phi: 0.70, radius: 16.5 },
+          spherical: { theta: Math.PI - 0.35, phi: 0.70, radius: 16.5 },
           lookAt: [0, 0.1, 0]
         };
       }
       if (isNarrowLandscape) {
         return {
-          spherical: { theta: 0.32, phi: 0.76, radius: 13.2 },
+          spherical: { theta: Math.PI - 0.28, phi: 0.76, radius: 13.2 },
           lookAt: [0, 0.15, 0]
         };
       }
       return {
-        spherical: { theta: 0.32, phi: 0.74, radius: 11.4 },
+        spherical: { theta: Math.PI - 0.28, phi: 0.74, radius: 11.4 },
         lookAt: [0, 0.15, 0.05]
       };
     }
@@ -627,6 +628,7 @@ window.SHUIYUN_CONFIG = {
     _buildLightsAndFixtures() {
       const glowTex = makeGlowDiscTexture();
       for (const cfg of this.config.lights) {
+        if (cfg.isGroup) continue;
         const bulbMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
         const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), bulbMat);
         bulb.position.set(...cfg.pos);
@@ -783,8 +785,11 @@ window.SHUIYUN_CONFIG = {
     }
 
     focusRoom(roomKey) {
+      if (roomKey === 'all') {
+        this.resetCamera();
+        return;
+      }
       const map = {
-        all: [0, 0.15, 0],
         hallway: [-3.5, 0.2, 1.1],
         bath: [-3.5, 0.2, -0.9],
         bedroom: [0.0, 0.2, 0.0],
@@ -793,7 +798,7 @@ window.SHUIYUN_CONFIG = {
       const t = map[roomKey];
       if (t) {
         this.targetLookAt.set(t[0], t[1], t[2]);
-        this.targetSpherical.radius = roomKey === 'all' ? 14.8 : 8.8;
+        this.targetSpherical.radius = 8.8;
       }
     }
 
